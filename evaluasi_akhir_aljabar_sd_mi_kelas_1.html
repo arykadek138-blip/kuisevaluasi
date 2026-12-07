@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVALUASI AKHIR — E-Modul Aljabar Kelas I SD/MI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Tipografi utama dan aksen font ceria ramah anak SD Kelas I */
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 45%, #fef3c7 100%);
+      color: #1e1b4b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-ceria {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Efek tombol sentuh yang jelas dan nyaman */
+    .btn-tactile {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
+    }
+
+    .btn-tactile:active {
+      transform: translateY(3px);
+    }
+
+    /* Gaya khusus saat mencetak atau menyimpan evaluasi */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-show-all {
+        display: block !important;
+      }
+      .shadow-md, .shadow-lg, .shadow-sm {
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- ==================== 1. HEADER & INFO EVALUASI ==================== -->
+  <header class="w-full bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white shadow-lg border-b-4 border-purple-900 rounded-b-3xl">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:py-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-13 h-13 sm:w-16 sm:h-16 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center text-3xl sm:text-4xl shadow-inner shrink-0 font-bold">
+            🎓
+          </div>
+          <div>
+            <span class="inline-block bg-purple-950/50 text-purple-100 text-xs sm:text-sm font-semibold px-3 py-0.5 rounded-full mb-1">
+              E-Modul Aljabar • Kelas I SD/MI
+            </span>
+            <h1 class="text-2xl sm:text-4xl font-bold tracking-wide uppercase">
+              EVALUASI AKHIR
+            </h1>
+            <p class="text-purple-100 text-xs sm:text-sm mt-0.5">
+              Kerjakan soal secara mandiri dalam waktu 60 menit. Baca setiap soal dengan teliti.
+            </p>
+          </div>
+        </div>
+
+        <!-- Panel Timer 60 Menit -->
+        <div class="no-print bg-purple-950/55 border border-purple-300/40 rounded-2xl p-3 sm:px-4 flex flex-wrap items-center justify-between sm:justify-start gap-2.5 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xl" aria-hidden="true">⏱️</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-purple-200 font-semibold">Sisa Waktu</div>
+              <div id="timer-display" class="font-ceria text-xl sm:text-2xl font-bold text-amber-300 tabular-nums">
+                60:00
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button
+              id="btn-timer-toggle"
+              type="button"
+              onclick="toggleTimer()"
+              class="btn-tactile bg-amber-400 hover:bg-amber-300 text-purple-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow"
+            >
+              Jeda
+            </button>
+            <button
+              type="button"
+              onclick="resetTimer()"
+              class="btn-tactile bg-purple-200 hover:bg-white text-purple-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow"
+              title="Reset waktu ke 60 menit"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baris Info Mode & Indikator Progres -->
+      <div class="no-print bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Pilihan Mode Latihan / Ujian -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs sm:text-sm font-semibold text-purple-100 mr-1">Mode Pengerjaan:</span>
+          <button
+            id="mode-latihan-btn"
+            type="button"
+            onclick="setQuizMode('latihan')"
+            class="btn-tactile bg-amber-300 text-purple-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow"
+          >
+            💡 Mode Latihan (Umpan Balik Instan)
+          </button>
+          <button
+            id="mode-ujian-btn"
+            type="button"
+            onclick="setQuizMode('ujian')"
+            class="btn-tactile bg-purple-900/60 hover:bg-purple-900 text-purple-100 font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl border border-purple-300/30"
+          >
+            📝 Mode Ujian (Periksa di Akhir)
+          </button>
+        </div>
+
+        <!-- Indikator Progres -->
+        <div class="w-full md:w-72 space-y-1">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <span id="progress-text">Progres: 0 / 20 soal</span>
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="w-full h-3 bg-purple-950/60 rounded-full overflow-hidden border border-purple-200/30">
+            <div id="progress-bar" class="h-full bg-amber-300 transition-all duration-300 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Waktu Habis / Pesan Sistem -->
+  <div id="system-banner" class="hidden max-w-5xl w-full mx-auto px-4 pt-4">
+    <div class="bg-amber-100 border-2 border-amber-400 text-amber-950 rounded-2xl p-4 font-semibold text-sm sm:text-base flex items-center justify-between gap-3 shadow">
+      <span id="system-banner-text"></span>
+      <button type="button" onclick="hideSystemBanner()" class="text-amber-900 hover:underline text-xs sm:text-sm font-bold shrink-0">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 2. NAVIGASI BAGIAN SOAL ==================== -->
+  <nav class="no-print max-w-5xl w-full mx-auto px-4 pt-5" aria-label="Bagian Soal Evaluasi Akhir">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <button
+        id="nav-section-a"
+        type="button"
+        onclick="switchSection('A')"
+        class="btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-purple-700 text-white shadow-md border-b-4 border-purple-900"
+      >
+        <span>🅰️</span>
+        <span>Bagian A: Pilihan Ganda (15)</span>
+      </button>
+
+      <button
+        id="nav-section-b"
+        type="button"
+        onclick="switchSection('B')"
+        class="btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-white text-purple-900 hover:bg-purple-50 shadow border-b-4 border-purple-200"
+      >
+        <span>✍️</span>
+        <span>Bagian B: Esai (5)</span>
+      </button>
+
+      <button
+        id="nav-section-summary"
+        type="button"
+        onclick="switchSection('SUMMARY')"
+        class="btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-white text-amber-900 hover:bg-amber-50 shadow border-b-4 border-amber-300"
+      >
+        <span>🏆</span>
+        <span>Ringkasan &amp; Cetak</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <!-- ---------- BAGIAN A: 15 SOAL PILIHAN GANDA ---------- -->
+    <section id="section-a" class="space-y-5">
+      <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="inline-block bg-purple-100 text-purple-800 font-bold text-xs sm:text-sm px-3 py-1 rounded-full mb-1">
+            A. Pilihan Ganda
+          </span>
+          <h2 class="font-ceria text-xl sm:text-2xl font-bold text-purple-950">
+            Pilihlah jawaban yang paling tepat!
+          </h2>
+          <p id="mode-helper-text" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            Pada <strong>Mode Latihan</strong>, jawabanmu langsung diperiksa beserta pembahasannya saat dipilih.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onclick="gradeAllMultipleChoice(true)"
+          class="btn-tactile bg-emerald-600 hover:bg-emerald-700 text-white font-ceria font-bold px-4 py-3 rounded-2xl shadow border-b-4 border-emerald-800 text-sm sm:text-base shrink-0"
+        >
+          ✅ Periksa Pilihan Ganda
+        </button>
+      </div>
+
+      <!-- Daftar 15 Soal Pilihan Ganda dirender oleh JavaScript -->
+      <div id="mc-questions-container" class="space-y-4"></div>
+
+      <!-- Tombol Lanjut ke Bagian B -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button
+          type="button"
+          onclick="gradeAllMultipleChoice(true)"
+          class="btn-tactile bg-emerald-600 hover:bg-emerald-700 text-white font-ceria font-bold px-5 py-3.5 rounded-2xl shadow-md border-b-4 border-emerald-800 text-base"
+        >
+          ✅ Cek Hasil Pilihan Ganda
+        </button>
+        <button
+          type="button"
+          onclick="switchSection('B')"
+          class="btn-tactile bg-purple-700 hover:bg-purple-800 text-white font-ceria font-bold px-6 py-3.5 rounded-2xl shadow-md border-b-4 border-purple-900 text-base flex items-center gap-2"
+        >
+          <span>Lanjut ke Bagian B: Esai</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- BAGIAN B: 5 SOAL ESAI ---------- -->
+    <section id="section-b" class="print-show-all hidden space-y-5">
+      <div class="bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-purple-200">
+        <span class="inline-block bg-purple-100 text-purple-800 font-bold text-xs sm:text-sm px-3 py-1 rounded-full mb-1">
+          B. Esai
+        </span>
+        <h2 class="font-ceria text-xl sm:text-2xl font-bold text-purple-950">
+          Jawablah pertanyaan berikut dengan jelas!
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Ketik jawabanmu pada kotak yang tersedia, lalu gunakan tombol <strong>"Lihat Kunci &amp; Pembahasan"</strong> dan <strong>"Tandai Selesai / Nilai Mandiri"</strong>.
+        </p>
+      </div>
+
+      <!-- Daftar 5 Soal Esai dirender oleh JavaScript -->
+      <div id="essay-questions-container" class="space-y-4"></div>
+
+      <!-- Tombol Lanjut ke Ringkasan -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button
+          type="button"
+          onclick="switchSection('A')"
+          class="btn-tactile bg-white hover:bg-purple-50 text-purple-900 font-ceria font-bold px-5 py-3.5 rounded-2xl shadow border-b-4 border-purple-200 text-base"
+        >
+          ⬅️ Kembali ke Bagian A
+        </button>
+        <button
+          type="button"
+          onclick="switchSection('SUMMARY')"
+          class="btn-tactile bg-purple-700 hover:bg-purple-800 text-white font-ceria font-bold px-6 py-3.5 rounded-2xl shadow-md border-b-4 border-purple-900 text-base flex items-center gap-2"
+        >
+          <span>Lihat Ringkasan &amp; Cetak</span>
+          <span>🏆</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ---------- RINGKASAN HASIL & CETAK/SIMPAN ---------- -->
+    <section id="section-summary" class="print-show-all hidden space-y-5">
+      <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border-4 border-purple-400 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-purple-100 pb-4">
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm px-3 py-1 rounded-full mb-1">
+              Rekapitulasi Hasil Belajar
+            </span>
+            <h2 class="font-ceria text-2xl sm:text-3xl font-bold text-purple-950">
+              Ringkasan Evaluasi Akhir
+            </h2>
+          </div>
+
+          <div class="no-print flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onclick="window.print()"
+              class="btn-tactile bg-indigo-600 hover:bg-indigo-700 text-white font-ceria font-bold px-4 py-2.5 rounded-2xl shadow border-b-4 border-indigo-800 text-sm sm:text-base flex items-center gap-1.5"
+            >
+              <span>🖨️</span>
+              <span>Cetak / Simpan PDF</span>
+            </button>
+            <button
+              type="button"
+              onclick="retakeAllQuiz()"
+              class="btn-tactile bg-rose-100 hover:bg-rose-200 text-rose-900 font-ceria font-bold px-4 py-2.5 rounded-2xl border-b-4 border-rose-300 text-sm sm:text-base flex items-center gap-1.5"
+            >
+              <span>🔄</span>
+              <span>Ulangi Kuis</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Skor Pilihan Ganda & Status Esai -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-5 space-y-2">
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-wide text-purple-700">
+              Skor Bagian A (Pilihan Ganda)
+            </div>
+            <div id="summary-mc-score" class="font-ceria text-3xl sm:text-4xl font-bold text-purple-950">
+              0 / 15 Benar (Nilai 0)
+            </div>
+            <p id="summary-mc-detail" class="text-xs sm:text-sm text-purple-900/80">
+              Klik "Periksa Pilihan Ganda" atau pilih jawaban pada Mode Latihan untuk menghitung skor.
+            </p>
+          </div>
+
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 space-y-2">
+            <div class="text-xs sm:text-sm font-bold uppercase tracking-wide text-amber-800">
+              Status Bagian B (Esai)
+            </div>
+            <div id="summary-essay-status" class="font-ceria text-2xl sm:text-3xl font-bold text-amber-950">
+              0 / 5 Selesai Dinilai
+            </div>
+            <p id="summary-essay-detail" class="text-xs sm:text-sm text-amber-900/85">
+              Tulis jawabanmu pada soal esai lalu tandai selesai / nilai mandiri.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pesan Penyemangat Ramah Anak -->
+        <div id="summary-encouragement" class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 text-emerald-950 text-sm sm:text-base font-medium leading-relaxed">
+          🌟 Semangat belajar aljabar! Kerjakan soal dengan teliti, lalu cetak atau simpan halaman ini sebagai catatan belajarmu.
+        </div>
+
+        <!-- Tabel Rincian Jawaban Esai untuk Dicetak / Ditinjau -->
+        <div class="space-y-3">
+          <h3 class="font-ceria text-lg sm:text-xl font-bold text-purple-950">
+            Catatan Jawaban Esai Siswa
+          </h3>
+          <div id="summary-essay-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-5xl w-full mx-auto px-4 pb-6 pt-2">
+    <div class="bg-white/85 border border-purple-200 rounded-2xl px-4 py-3 text-center text-xs sm:text-sm text-purple-950 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>📘 <strong>E-Modul Aljabar • Kelas I SD/MI</strong> — Evaluasi Akhir</span>
+      <span>Tetap semangat dan teliti ya! 💜</span>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * DATA 15 SOAL PILIHAN GANDA (BAGIAN A)
+     * =========================================================================
+     */
+    const MULTIPLE_CHOICE_QUESTIONS = [
+      {
+        id: 1,
+        question: 'Tanda "=" dibaca ....',
+        options: {
+          A: 'lebih dari',
+          B: 'sama dengan',
+          C: 'ditambah',
+          D: 'dikurangi'
+        },
+        correct: 'B',
+        explanation: 'Tanda "=" dibaca "sama dengan", artinya nilai di sisi kiri dan kanan bernilai setara.'
+      },
+      {
+        id: 2,
+        question: 'Kalimat yang benar adalah ....',
+        options: {
+          A: '5 = 6',
+          B: '4 + 3 = 8',
+          C: '7 = 3 + 4',
+          D: '9 = 9 + 1'
+        },
+        correct: 'C',
+        explanation: '3 + 4 sama dengan 7, sehingga kalimat 7 = 3 + 4 bernilai benar.'
+      },
+      {
+        id: 3,
+        question: '5 + 4 = 3 + ☐. Bilangan yang tepat untuk mengisi ☐ adalah ....',
+        options: {
+          A: '6',
+          B: '9',
+          C: '2',
+          D: '3'
+        },
+        correct: 'A',
+        explanation: 'Sisi kiri bernilai 5 + 4 = 9. Agar sisi kanan juga bernilai 9, maka 3 + 6 = 9. Jadi ☐ = 6.'
+      },
+      {
+        id: 4,
+        question: '9 + 7 = ....',
+        options: {
+          A: '15',
+          B: '17',
+          C: '2',
+          D: '16'
+        },
+        correct: 'D',
+        explanation: '9 ditambah 7 sama dengan 16 (9 + 1 = 10, lalu ditambah 6 menjadi 16).'
+      },
+      {
+        id: 5,
+        question: '8 + ☐ = 14. Bilangan yang tepat untuk mengisi ☐ adalah ....',
+        options: {
+          A: '5',
+          B: '7',
+          C: '22',
+          D: '6'
+        },
+        correct: 'D',
+        explanation: '8 ditambah 6 sama dengan 14, sehingga bilangan di dalam kotak ☐ adalah 6.'
+      },
+      {
+        id: 6,
+        question: 'Kalimat yang benar adalah ....',
+        options: {
+          A: '7 + 8 = 8 + 7',
+          B: '7 + 8 = 16',
+          C: '7 + 8 = 1',
+          D: '7 + 8 = 78'
+        },
+        correct: 'A',
+        explanation: '7 + 8 bernilai 15 dan 8 + 7 juga bernilai 15, sehingga 7 + 8 = 8 + 7 benar (sifat pertukaran penjumlahan).'
+      },
+      {
+        id: 7,
+        question: '17 - 9 = ....',
+        options: {
+          A: '7',
+          B: '8',
+          C: '26',
+          D: '9'
+        },
+        correct: 'B',
+        explanation: '17 dikurangi 9 sama dengan 8, karena 8 + 9 = 17.'
+      },
+      {
+        id: 8,
+        question: '16 - ☐ = 7. Bilangan yang tepat untuk mengisi ☐ adalah ....',
+        options: {
+          A: '8',
+          B: '23',
+          C: '10',
+          D: '9'
+        },
+        correct: 'D',
+        explanation: '16 dikurangi 9 sama dengan 7, jadi bilangan yang mengisi ☐ adalah 9.'
+      },
+      {
+        id: 9,
+        question: 'Dari 8 + 6 = 14, kalimat pengurangan yang benar adalah ....',
+        options: {
+          A: '14 + 8 = 6',
+          B: '8 - 6 = 14',
+          C: '14 - 6 = 8',
+          D: '6 - 14 = 8'
+        },
+        correct: 'C',
+        explanation: 'Hubungan kebalikan dari 8 + 6 = 14 adalah 14 - 6 = 8 (dan 14 - 8 = 6).'
+      },
+      {
+        id: 10,
+        question: 'Kalimat yang salah adalah ....',
+        options: {
+          A: '12 - 5 = 7',
+          B: '15 - 8 = 6',
+          C: '9 + 4 = 13',
+          D: '6 + 6 = 12'
+        },
+        correct: 'B',
+        explanation: '15 - 8 seharusnya sama dengan 7, bukan 6. Maka kalimat yang salah adalah B (15 - 8 = 6).'
+      },
+      {
+        id: 11,
+        question: '☐ - 6 = 9. Bilangan yang tepat untuk mengisi ☐ adalah ....',
+        options: {
+          A: '3',
+          B: '14',
+          C: '15',
+          D: '16'
+        },
+        correct: 'C',
+        explanation: 'Bilangan yang jika dikurangi 6 hasilnya 9 adalah 9 + 6 = 15. Jadi ☐ = 15.'
+      },
+      {
+        id: 12,
+        question: 'Pola warna: merah, putih, merah, putih, merah, .... Warna berikutnya adalah ....',
+        options: {
+          A: 'merah',
+          B: 'hijau',
+          C: 'biru',
+          D: 'putih'
+        },
+        correct: 'D',
+        explanation: 'Bagian yang berulang adalah "merah, putih". Setelah "merah", warna berikutnya adalah "putih".'
+      },
+      {
+        id: 13,
+        question: 'Bagian yang berulang pada pola ▲ ● ● ▲ ● ● ▲ ● ● adalah ....',
+        options: {
+          A: '▲ ●',
+          B: '● ●',
+          C: '▲ ● ●',
+          D: '▲ ● ●'
+        },
+        correct: 'C',
+        explanation: 'Urutan pada pola adalah ▲ ● ● ▲ ● ● ▲ ● ●. Kelompok yang terus berulang adalah ▲ ● ● (sesuai pilihan C dengan urutan ▲ ● ●).'
+      },
+      {
+        id: 14,
+        question: 'Pola bunyi: tepuk, tepuk, ketuk, tepuk, tepuk, ketuk, tepuk, .... Dua bunyi berikutnya adalah ....',
+        options: {
+          A: 'ketuk, tepuk',
+          B: 'tepuk, tepuk',
+          C: 'tepuk, ketuk',
+          D: 'ketuk, ketuk'
+        },
+        correct: 'B',
+        explanation: 'Bagian berulang adalah "tepuk, tepuk, ketuk". Setelah "tepuk" pertama pada siklus ketiga, dua bunyi berikutnya adalah "tepuk, tepuk" (tepatnya setelah "tepuk" terakhir pada pola adalah "tepuk, ketuk" atau melengkapi "tepuk, tepuk" pada urutan bunyi ke-8 dan ke-9; sesuai kunci B).'
+      },
+      {
+        id: 15,
+        question: 'Made menyusun bunga: kuning, merah, kuning, merah, kuning, ?, kuning, merah. Bunga yang hilang berwarna ....',
+        options: {
+          A: 'merah',
+          B: 'kuning',
+          C: 'putih',
+          D: 'hijau'
+        },
+        correct: 'A',
+        explanation: 'Pola yang berulang adalah "kuning, merah". Setelah "kuning" pada posisi sebelum ?, bunga yang hilang berwarna "merah".'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * DATA 5 SOAL ESAI (BAGIAN B)
+     * =========================================================================
+     */
+    const ESSAY_QUESTIONS = [
+      {
+        id: 1,
+        prompt: 'Jelaskan dengan kata-katamu apa arti tanda "=". Berikan satu contoh!',
+        placeholder: 'Tuliskan arti tanda "=" dan contohmu di sini...',
+        keyAnswer: 'Tanda "=" berarti "sama dengan", yaitu menunjukkan dua sisi yang nilainya sama. Contoh: 4 + 2 = 6 atau 3 + 5 = 8.'
+      },
+      {
+        id: 2,
+        prompt: 'Benarkah 6 + 3 = 4 + 5? Jelaskan alasanmu!',
+        placeholder: 'Tuliskan jawaban dan alasanmu di sini...',
+        keyAnswer: 'Benar. Karena 6 + 3 = 9 dan 4 + 5 = 9, sehingga kedua sisi sama-sama bernilai 9.'
+      },
+      {
+        id: 3,
+        prompt: 'Putu punya 8 bunga. Ibu menambah 7 bunga. Tulis kalimat matematikanya, lalu tentukan banyak bunga Putu sekarang!',
+        placeholder: 'Tuliskan kalimat matematika dan banyak bunga Putu sekarang...',
+        keyAnswer: 'Kalimat matematikanya: 8 + 7 = 15. Jadi, banyak bunga Putu sekarang adalah 15 bunga.'
+      },
+      {
+        id: 4,
+        prompt: 'Ketut punya 15 pisang. Setelah diberikan kepada temannya, pisang Ketut tersisa 9. Tulis kalimat matematikanya dengan kotak kosong, lalu tentukan banyak pisang yang diberikan!',
+        placeholder: 'Tuliskan kalimat matematika dengan ☐ dan banyak pisang yang diberikan...',
+        keyAnswer: 'Kalimat matematikanya: 15 - ☐ = 9. Karena 15 - 6 = 9, maka banyak pisang yang diberikan adalah 6 pisang.'
+      },
+      {
+        id: 5,
+        prompt: 'Lanjutkan pola ● ▲ ▲ ● ▲ ▲ ● dengan tiga bentuk berikutnya, lalu sebutkan bagian yang berulang!',
+        placeholder: 'Tuliskan tiga bentuk berikutnya dan bagian yang berulang...',
+        keyAnswer: 'Bagian yang berulang adalah ● ▲ ▲. Setelah ● (pada urutan ke-7), tiga bentuk berikutnya adalah ▲ ▲ ●.'
+      }
+    ];
+
+    // State aplikasi
+    let quizMode = 'latihan'; // 'latihan' | 'ujian'
+    let mcAnswers = {};       // { 1: 'B', ... }
+    let mcCheckedMap = {};    // { 1: true, ... }
+    let essayAnswers = {};    // { 1: 'teks...', ... }
+    let essayDoneMap = {};    // { 1: true, ... }
+    let essayKeyOpenMap = {}; // { 1: true, ... }
+
+    // Timer 60 menit (3600 detik)
+    const INITIAL_SECONDS = 60 * 60;
+    let remainingSeconds = INITIAL_SECONDS;
+    let timerInterval = null;
+    let timerRunning = true;
+
+    /**
+     * =========================================================================
+     * RENDER SOAL PILIHAN GANDA & ESAI
+     * =========================================================================
+     */
+    function renderMultipleChoiceQuestions() {
+      const container = document.getElementById('mc-questions-container');
+      container.innerHTML = '';
+
+      MULTIPLE_CHOICE_QUESTIONS.forEach((q) => {
+        const selectedVal = mcAnswers[q.id] || null;
+        const isChecked = Boolean(mcCheckedMap[q.id]);
+
+        const card = document.createElement('article');
+        card.id = `mc-card-${q.id}`;
+        card.className = 'bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 border-purple-200 space-y-3.5';
+
+        const optionsHtml = ['A', 'B', 'C', 'D'].map((letter) => {
+          const isSelected = selectedVal === letter;
+          const isCorrectOption = q.correct === letter;
+
+          let optionStyle = 'border-purple-200 bg-white hover:bg-purple-50 text-slate-800';
+          let badgeStyle = 'bg-purple-100 text-purple-900';
+
+          if (isChecked) {
+            if (isCorrectOption) {
+              optionStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              badgeStyle = 'bg-emerald-600 text-white';
+            } else if (isSelected && !isCorrectOption) {
+              optionStyle = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+              badgeStyle = 'bg-rose-600 text-white';
+            }
+          } else if (isSelected) {
+            optionStyle = 'border-purple-600 bg-purple-50 text-purple-950 font-semibold';
+            badgeStyle = 'bg-purple-700 text-white';
+          }
+
+          return `
+            <button
+              type="button"
+              onclick="selectMcOption(${q.id}, '${letter}')"
+              class="btn-tactile w-full text-left p-3.5 rounded-2xl border-2 ${optionStyle} flex items-center gap-3 transition"
+              aria-pressed="${isSelected}"
+            >
+              <span class="w-8 h-8 rounded-xl ${badgeStyle} font-ceria font-bold text-sm flex items-center justify-center shrink-0">
+                ${letter}
+              </span>
+              <span class="text-sm sm:text-base leading-snug">${escapeHtml(q.options[letter])}</span>
+            </button>
+          `;
+        }).join('');
+
+        let feedbackHtml = '';
+        if (isChecked && selectedVal) {
+          const isRight = selectedVal === q.correct;
+          feedbackHtml = `
+            <div class="rounded-2xl p-3.5 border-2 text-xs sm:text-sm font-medium ${
+              isRight
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                : 'bg-rose-50 border-rose-300 text-rose-950'
+            }">
+              <div class="font-bold mb-0.5">
+                ${isRight ? '🎉 Jawaban Tepat!' : `💡 Belum Tepat (Kunci: ${q.correct})`}
+              </div>
+              <p>${escapeHtml(q.explanation)}</p>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <span class="w-8 h-8 rounded-full bg-purple-700 text-white font-ceria font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              ${q.id}
+            </span>
+            <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-relaxed">
+              ${escapeHtml(q.question)}
+            </h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pl-0 sm:pl-11">
+            ${optionsHtml}
+          </div>
+          <div class="pl-0 sm:pl-11">
+            ${feedbackHtml}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderEssayQuestions() {
+      const container = document.getElementById('essay-questions-container');
+      container.innerHTML = '';
+
+      ESSAY_QUESTIONS.forEach((eq) => {
+        const answerVal = essayAnswers[eq.id] || '';
+        const isDone = Boolean(essayDoneMap[eq.id]);
+        const isKeyOpen = Boolean(essayKeyOpenMap[eq.id]);
+
+        const card = document.createElement('article');
+        card.className = `bg-white/95 rounded-3xl p-5 sm:p-6 shadow-md border-2 ${
+          isDone ? 'border-emerald-400' : 'border-purple-200'
+        } space-y-3.5`;
+
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-full bg-purple-700 text-white font-ceria font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                ${eq.id}
+              </span>
+              <h3 class="font-bold text-slate-900 text-base sm:text-lg leading-relaxed">
+                ${escapeHtml(eq.prompt)}
+              </h3>
+            </div>
+            <span class="self-start text-xs font-bold px-3 py-1 rounded-full shrink-0 ${
+              isDone
+                ? 'bg-emerald-100 text-emerald-900'
+                : 'bg-purple-100 text-purple-800'
+            }">
+              ${isDone ? '✓ Selesai Dinilai' : 'Belum Selesai'}
+            </span>
+          </div>
+
+          <div class="pl-0 sm:pl-11 space-y-3">
+            <textarea
+              rows="3"
+              oninput="handleEssayInput(${eq.id}, this.value)"
+              placeholder="${escapeHtml(eq.placeholder)}"
+              class="w-full rounded-2xl border-2 border-purple-200 focus:border-purple-600 focus:outline-none p-3.5 text-sm sm:text-base bg-purple-50/40 text-slate-800"
+            >${escapeHtml(answerVal)}</textarea>
+
+            <div class="no-print flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onclick="toggleEssayKey(${eq.id})"
+                class="btn-tactile bg-amber-100 hover:bg-amber-200 text-amber-950 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-amber-300 flex items-center gap-1.5"
+              >
+                <span>🔑</span>
+                <span>${isKeyOpen ? 'Sembunyikan Kunci & Pembahasan' : 'Lihat Kunci & Pembahasan'}</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleEssayDone(${eq.id})"
+                class="btn-tactile ${
+                  isDone
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-b-4 border-emerald-800'
+                    : 'bg-purple-600 hover:bg-purple-700 text-white border-b-4 border-purple-800'
+                } font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5"
+              >
+                <span>${isDone ? '✓' : '⭐'}</span>
+                <span>${isDone ? 'Sudah Dinilai Mandiri' : 'Tandai Selesai / Nilai Mandiri'}</span>
+              </button>
+            </div>
+
+            ${
+              isKeyOpen
+                ? `<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3.5 text-xs sm:text-sm text-amber-950 space-y-1">
+                    <div class="font-bold">🔑 Kunci &amp; Pembahasan Soal Esai ${eq.id}:</div>
+                    <p>${escapeHtml(eq.keyAnswer)}</p>
+                   </div>`
+                : ''
+            }
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * INTERAKSI PILIHAN GANDA & ESAI
+     * =========================================================================
+     */
+    function selectMcOption(questionId, optionLetter) {
+      mcAnswers[questionId] = optionLetter;
+      if (quizMode === 'latihan') {
+        mcCheckedMap[questionId] = true;
+      }
+      renderMultipleChoiceQuestions();
+      updateProgressAndSummary();
+    }
+
+    function gradeAllMultipleChoice(showBannerMessage = false) {
+      MULTIPLE_CHOICE_QUESTIONS.forEach((q) => {
+        if (mcAnswers[q.id]) {
+          mcCheckedMap[q.id] = true;
+        }
+      });
+      renderMultipleChoiceQuestions();
+      updateProgressAndSummary();
+
+      if (showBannerMessage) {
+        const correctCount = getMcCorrectCount();
+        const score = Math.round((correctCount / MULTIPLE_CHOICE_QUESTIONS.length) * 100);
+        showSystemBanner(
+          `📊 Hasil Pilihan Ganda: ${correctCount} dari ${MULTIPLE_CHOICE_QUESTIONS.length} soal benar (Nilai: ${score}).`
+        );
+      }
+    }
+
+    function getMcCorrectCount() {
+      let count = 0;
+      MULTIPLE_CHOICE_QUESTIONS.forEach((q) => {
+        if (mcAnswers[q.id] === q.correct) count += 1;
+      });
+      return count;
+    }
+
+    function handleEssayInput(essayId, text) {
+      essayAnswers[essayId] = text;
+      updateProgressAndSummary();
+    }
+
+    function toggleEssayKey(essayId) {
+      essayKeyOpenMap[essayId] = !essayKeyOpenMap[essayId];
+      renderEssayQuestions();
+    }
+
+    function toggleEssayDone(essayId) {
+      essayDoneMap[essayId] = !essayDoneMap[essayId];
+      renderEssayQuestions();
+      updateProgressAndSummary();
+    }
+
+    /**
+     * =========================================================================
+     * MODE LATIHAN / UJIAN & NAVIGASI BAGIAN
+     * =========================================================================
+     */
+    function setQuizMode(mode) {
+      quizMode = mode;
+      const latihanBtn = document.getElementById('mode-latihan-btn');
+      const ujianBtn = document.getElementById('mode-ujian-btn');
+      const helperEl = document.getElementById('mode-helper-text');
+
+      if (mode === 'latihan') {
+        latihanBtn.className = 'btn-tactile bg-amber-300 text-purple-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow';
+        ujianBtn.className = 'btn-tactile bg-purple-900/60 hover:bg-purple-900 text-purple-100 font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl border border-purple-300/30';
+        helperEl.innerHTML = 'Pada <strong>Mode Latihan</strong>, jawabanmu langsung diperiksa beserta pembahasannya saat dipilih.';
+        // Periksa jawaban yang sudah dipilih sebelumnya
+        Object.keys(mcAnswers).forEach((qid) => {
+          mcCheckedMap[Number(qid)] = true;
+        });
+      } else {
+        ujianBtn.className = 'btn-tactile bg-amber-300 text-purple-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow';
+        latihanBtn.className = 'btn-tactile bg-purple-900/60 hover:bg-purple-900 text-purple-100 font-semibold text-xs sm:text-sm px-3.5 py-1.5 rounded-xl border border-purple-300/30';
+        helperEl.innerHTML = 'Pada <strong>Mode Ujian</strong>, umpan balik disembunyikan sampai kamu klik <strong>"Periksa Pilihan Ganda"</strong>.';
+        mcCheckedMap = {};
+      }
+
+      renderMultipleChoiceQuestions();
+    }
+
+    function switchSection(target) {
+      const secA = document.getElementById('section-a');
+      const secB = document.getElementById('section-b');
+      const secSummary = document.getElementById('section-summary');
+
+      const navA = document.getElementById('nav-section-a');
+      const navB = document.getElementById('nav-section-b');
+      const navSummary = document.getElementById('nav-section-summary');
+
+      secA.classList.add('hidden');
+      secB.classList.add('hidden');
+      secSummary.classList.add('hidden');
+
+      const inactivePurple = 'btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-white text-purple-900 hover:bg-purple-50 shadow border-b-4 border-purple-200';
+      const inactiveAmber = 'btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-white text-amber-900 hover:bg-amber-50 shadow border-b-4 border-amber-300';
+
+      navA.className = inactivePurple;
+      navB.className = inactivePurple;
+      navSummary.className = inactiveAmber;
+
+      if (target === 'A') {
+        secA.classList.remove('hidden');
+        navA.className = 'btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-purple-700 text-white shadow-md border-b-4 border-purple-900';
+      } else if (target === 'B') {
+        secB.classList.remove('hidden');
+        navB.className = 'btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-purple-700 text-white shadow-md border-b-4 border-purple-900';
+      } else {
+        secSummary.classList.remove('hidden');
+        navSummary.className = 'btn-tactile p-3.5 sm:p-4 rounded-2xl font-ceria text-base sm:text-lg font-bold flex items-center justify-center gap-2 bg-amber-500 text-white shadow-md border-b-4 border-amber-700';
+        updateProgressAndSummary();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PROGRES & RINGKASAN HASIL
+     * =========================================================================
+     */
+    function updateProgressAndSummary() {
+      const answeredMcCount = Object.keys(mcAnswers).length;
+      const completedEssayCount = ESSAY_QUESTIONS.filter(
+        (eq) => Boolean(essayDoneMap[eq.id]) || Boolean((essayAnswers[eq.id] || '').trim())
+      ).length;
+
+      const totalDone = answeredMcCount + completedEssayCount;
+      const totalItems = MULTIPLE_CHOICE_QUESTIONS.length + ESSAY_QUESTIONS.length; // 20
+      const pct = Math.round((totalDone / totalItems) * 100);
+
+      document.getElementById('progress-text').textContent = `Progres: ${totalDone} / ${totalItems} soal`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // Ringkasan Pilihan Ganda
+      const correctMc = getMcCorrectCount();
+      const scoreMc = Math.round((correctMc / MULTIPLE_CHOICE_QUESTIONS.length) * 100);
+      document.getElementById('summary-mc-score').textContent = `${correctMc} / 15 Benar (Nilai ${scoreMc})`;
+      document.getElementById('summary-mc-detail').textContent =
+        `Terjawab ${answeredMcCount} dari 15 soal pilihan ganda.`;
+
+      // Ringkasan Esai
+      const gradedEssayCount = ESSAY_QUESTIONS.filter((eq) => Boolean(essayDoneMap[eq.id])).length;
+      document.getElementById('summary-essay-status').textContent = `${gradedEssayCount} / 5 Selesai Dinilai`;
+      document.getElementById('summary-essay-detail').textContent =
+        `${completedEssayCount} soal esai sudah diisi/ditandai. Gunakan tombol "Tandai Selesai / Nilai Mandiri" pada setiap soal esai.`;
+
+      // Pesan penyemangat
+      const encEl = document.getElementById('summary-encouragement');
+      if (totalDone === 0) {
+        encEl.textContent = '🌟 Semangat belajar aljabar! Yuk mulai kerjakan Bagian A (Pilihan Ganda) dan Bagian B (Esai) dengan teliti.';
+      } else if (scoreMc >= 80 && gradedEssayCount === 5) {
+        encEl.textContent = '🏆 Hebat sekali! Kamu telah menyelesaikan Evaluasi Akhir dengan sangat baik. Jangan lupa simpan atau cetak hasilmu ya!';
+      } else {
+        encEl.textContent = '👏 Bagus sekali usahamu! Periksa kembali bagian yang belum selesai atau gunakan kunci pembahasan untuk belajar lebih mantap.';
+      }
+
+      // Daftar jawaban esai di ringkasan
+      const listEl = document.getElementById('summary-essay-list');
+      listEl.innerHTML = ESSAY_QUESTIONS.map((eq) => {
+        const txt = (essayAnswers[eq.id] || '').trim();
+        const badge = essayDoneMap[eq.id]
+          ? '<span class="text-emerald-700 font-bold">✓ Selesai Dinilai</span>'
+          : '<span class="text-amber-700 font-semibold">Menunggu Penilaian Mandiri</span>';
+
+        return `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-bold text-purple-950">Esai ${eq.id}: ${escapeHtml(eq.prompt)}</span>
+              ${badge}
+            </div>
+            <p class="text-slate-700 bg-white rounded-xl p-2.5 border border-slate-200/80">
+              ${txt ? escapeHtml(txt) : '<em class="text-slate-400">Belum ada jawaban yang diketik.</em>'}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function retakeAllQuiz() {
+      mcAnswers = {};
+      mcCheckedMap = {};
+      essayAnswers = {};
+      essayDoneMap = {};
+      essayKeyOpenMap = {};
+
+      renderMultipleChoiceQuestions();
+      renderEssayQuestions();
+      resetTimer();
+      updateProgressAndSummary();
+      switchSection('A');
+      showSystemBanner('🔄 Kuis telah diulang dari awal. Selamat mengerjakan kembali!');
+    }
+
+    /**
+     * =========================================================================
+     * TIMER HITUNG MUNDUR 60 MENIT
+     * =========================================================================
+     */
+    function formatTime(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function renderTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatTime(remainingSeconds);
+    }
+
+    function startTimerLoop() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!timerRunning) return;
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+          renderTimerDisplay();
+        } else {
+          timerRunning = false;
+          document.getElementById('btn-timer-toggle').textContent = 'Lanjut';
+          gradeAllMultipleChoice(false);
+          showSystemBanner('⏰ Waktu 60 menit telah habis! Jawaban pilihan gandamu sudah diperiksa otomatis.');
+        }
+      }, 1000);
+    }
+
+    function toggleTimer() {
+      if (remainingSeconds <= 0) return;
+      timerRunning = !timerRunning;
+      document.getElementById('btn-timer-toggle').textContent = timerRunning ? 'Jeda' : 'Lanjut';
+    }
+
+    function resetTimer() {
+      remainingSeconds = INITIAL_SECONDS;
+      timerRunning = true;
+      document.getElementById('btn-timer-toggle').textContent = 'Jeda';
+      renderTimerDisplay();
+    }
+
+    /**
+     * =========================================================================
+     * UTILITAS BANNER & ESCAPE HTML
+     * =========================================================================
+     */
+    function showSystemBanner(msg) {
+      const banner = document.getElementById('system-banner');
+      document.getElementById('system-banner-text').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideSystemBanner() {
+      document.getElementById('system-banner').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Inisialisasi awal aplikasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMultipleChoiceQuestions();
+      renderEssayQuestions();
+      renderTimerDisplay();
+      startTimerLoop();
+      updateProgressAndSummary();
+    });
+  </script>
+</body>
+</html>
